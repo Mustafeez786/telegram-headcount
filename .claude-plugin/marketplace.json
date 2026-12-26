@@ -1,0 +1,13 @@
+{
+ "name": "telegram-headcount",
+ "owner": {
+  "name": "Mustafeez Alam"
+ },
+ "plugins": [
+  {
+   "name": "telegram-headcount",
+   "source": "./",
+   "description": "How many people are really in a Telegram channel? Reads the public page of any channel. No login, no key."
+  }
+ ]
+}

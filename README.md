@@ -1,0 +1,57 @@
+# telegram-headcount
+
+**How many people are really in that Telegram channel?**
+
+The number at the top says who once pressed "Join". This counts who still reads.
+
+<img src="docs/example.png" width="420" alt="Headcount of the channel @telegram: one hundred dots, the lit ones are the subscribers who see a typical post, with the usual number for a channel of this size and the views of each post">
+
+That is Telegram's own channel, counted from its public page.
+
+## Count one
+
+Paste this into Claude Code, Codex or Cursor:
+
+```
+npx skills add Mustafeez786/telegram-headcount
+```
+
+Then ask: **is @somechannel real?**
+
+Without any AI:
+
+```
+uv run https://raw.githubusercontent.com/Mustafeez786/telegram-headcount/main/skills/telegram-headcount/scripts/headcount.py @somechannel
+```
+
+No login, no key, no bot, no phone number. It opens the page that every browser can open, `t.me/s/name`.
+
+## For whom
+
+| You | You get |
+|---|---|
+| **read** a channel and wonder | how many of 100 subscribers see a post, and what is usual for that size |
+| want to **buy an ad** | channels side by side, by people instead of by subscribers |
+| **run** a channel | your best posts, what they share, and one thing to do this week |
+| need a **post** | three versions in the channel's own voice |
+
+```
+python3 headcount.py @one @two @three
+```
+
+## What it does not do
+
+- It does not say "fake". Few views can mean an old audience, muted readers or bought subscribers, and the public page cannot tell which. It says what it counted.
+- A channel that many people read can still be a scam. Never send money, keys or codes because a number looks good.
+- It cannot read private channels, groups or people, and it stores nothing.
+- It does not post, join or invite.
+
+## Every number has a source
+
+[What is known about Telegram channels](skills/telegram-headcount/references/what-is-known.md): what Telegram says, what somebody measured, and what is only repeated a lot. If one has changed, [tell us](https://github.com/Mustafeez786/telegram-headcount/issues/new).
+
+## Help
+
+Good first jobs are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Not made or approved by Telegram. Made by Mustafeez Alam with Claude. MIT.
