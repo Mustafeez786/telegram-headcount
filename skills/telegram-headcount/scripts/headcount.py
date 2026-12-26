@@ -150,7 +150,7 @@ def measure(ch, now=None):
 
     f, add = [], lambda *a: f.append(a)
     if len(used) < 5 or subs < 100:
-        add("LOOK", "Too small or too new for a verdict: %d subscribers, %d posts counted." % (subs, len(used)))
+        add("LOOK", "Too small or too new for a verdict (subscribers: %d, posts counted: %d)." % (subs, len(used)))
     else:
         add("SEEN", "%s of 100 subscribers see a typical post." % people(m["reach"]))
         u = m["usual_reach"]
@@ -275,7 +275,7 @@ def main():
         print("%-26s %11s %12s %12s %8s %11s" % ("channel", "subscribers", "typical view", "of 100 see", "usual", "posts/week"))
         for m in sorted(rows, key=lambda m: -(m["typical_views"] or 0)):
             print("%-26s %11s %12s %12s %8s %11s" % ("@" + m["name"][:25], short(m["subscribers"]), short(m["typical_views"]),
-                  "-" if m["reach"] is None else "%.1f" % m["reach"], m.get("usual_reach") or "-", m.get("posts_per_week", "-")))
+                  "-" if m["reach"] is None or m["subscribers"] < 100 else "%.1f" % m["reach"], m.get("usual_reach") or "-", m.get("posts_per_week", "-")))
     elif rows:
         m = rows[0]
         print("%s (@%s)\n%s subscribers, a typical post is seen %s times\n" % (m["title"], m["name"], short(m["subscribers"]), short(m["typical_views"])))

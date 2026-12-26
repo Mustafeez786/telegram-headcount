@@ -30,6 +30,7 @@ The authors sell a service for channel ads, call their figures estimates, and in
 
 ## How we count
 - The middle value of the last 30 own posts that are older than 48 hours. New posts are still collecting views, forwarded posts carry the views of the original. If fewer than five are left, all posts are taken.
+- Old posts have had more time to be seen. For a channel that posts rarely the count is therefore a little kind.
 - Telegram rounds views on the public page (3.45M), and so do we.
 - Almost equal views on every post get a remark. That is a sign, not a proof.
 - Under 100 subscribers there is no verdict.
