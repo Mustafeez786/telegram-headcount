@@ -1,7 +1,7 @@
 {
  "name": "telegram-headcount",
- "version": "0.1.0",
- "description": "How many people are really in a Telegram channel? Reads the public page of any channel. No login, no key.",
+ "version": "0.2.0",
+ "description": "How many people are really in a Telegram channel, and how does it get more real readers? Reads the public page of any channel. No login, no key.",
  "author": {
   "name": "Mustafeez Alam"
  },
@@ -13,6 +13,7 @@
   "claude-skill",
   "telegram",
   "telegram-channel",
-  "analytics"
+  "analytics",
+  "channel-growth"
  ]
 }

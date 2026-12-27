@@ -33,14 +33,30 @@ No login, no key, no bot, no phone number. It opens the page that every browser 
 | **read** a channel and wonder | how many of 100 subscribers see a post, and what is usual for that size |
 | want to **buy an ad** | channels side by side, by people instead of by subscribers |
 | **run** a channel | your best posts, what they share, and one thing to do this week |
+| want it to **grow** | what keeps visitors from joining, partners of your real size, and the next step |
 | need a **post** | three versions in the channel's own voice |
 
 ```
 python3 headcount.py @one @two @three
 ```
 
+## Grow one
+
+Ask: **how do I get more subscribers for @mychannel?** Or without any AI, in the folder `scripts`:
+
+```
+python3 grow.py @mychannel @one @two --words "chess, openings" --log growth.csv
+```
+
+- **Front door:** no description, the same post again and again, every post a sales pitch. Repair this before you bring people.
+- **Partners:** which of these channels has as many real readers as you. Subscribers do not count here.
+- **Next step** for your size, and your last count beside today's.
+
+We looked through the growth tools on GitHub. Those with the most stars push strangers into a chat, and Telegram limits accounts for that. What brings real readers, with sources: [How a channel really gets readers](skills/telegram-headcount/references/growing.md).
+
 ## What it does not do
 
+- It does not turn one subscriber into a million. Nothing does.
 - It does not say "fake". Few views can mean an old audience, muted readers or bought subscribers, and the public page cannot tell which. It says what it counted.
 - A channel that many people read can still be a scam. Never send money, keys or codes because a number looks good.
 - It cannot read private channels, groups or people, and it stores nothing.

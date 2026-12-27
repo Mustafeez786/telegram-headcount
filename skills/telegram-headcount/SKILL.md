@@ -1,6 +1,6 @@
 ---
 name: telegram-headcount
-description: Count how many people really see the posts of a Telegram channel. Reads the public page of any channel without login or key, compares it with channels of the same size, finds the posts that did far better than usual, and draws one picture. Use when somebody asks if a Telegram channel is real, wants to buy an ad in one, runs a channel that does not grow, or wants a post for it.
+description: Count how many people really see the posts of a Telegram channel, and grow a channel with real readers. Reads the public page of any channel without login or key, compares it with channels of the same size, finds the best posts, checks what keeps visitors from joining, and picks partner channels by real views. Use when somebody asks if a Telegram channel is real, wants to buy an ad in one, wants more subscribers or followers, runs a channel that does not grow, or wants a post for it.
 license: MIT
 ---
 
@@ -38,6 +38,16 @@ Price divided by typical views, times 1000, is the price for a thousand views. C
 
 3. Count again after two weeks and compare with their own earlier count.
 
+**The owner: "how do I get more subscribers?"**
+1. Run `python3 scripts/grow.py @mine --words "what,people,search" --log growth.csv`. Add channels their readers may also read: `grow.py @mine @one @two`.
+2. A line says FIX: do that first, together. Write the description or three different posts now. Bringing people to a door that is not ready wastes them.
+3. Then take the method for their size from `references/growing.md`. One, not all. Say what it takes in hours and what was reported, and that it is no promise.
+4. Every source gets its own invite link. Run the same command after two weeks: it shows the last count.
+
+Ask where the readers live. For Russia the law changes what is allowed, see `references/growing.md`.
+Refuse kindly: member adders, bought subscribers, mass messages, comment bots. Say why: the owner's own account pays for it. "From one to a million" is no plan: name the next step on the ladder (20, 100, 1,000).
+Never post, join, invite or write to anybody for them without their yes to that text.
+
 **A post is wanted**
 Look at the channel first, then write in its own voice.
 - The first line decides: it is all people see in the chat list and the notification. Say the news, not "Hello friends".
@@ -45,4 +55,4 @@ Look at the channel first, then write in its own voice.
 - Give three versions with different first lines. The owner posts it.
 
 ## Facts
-`references/what-is-known.md` keeps apart what Telegram says, what somebody measured, and what is only repeated. Read it before stating a rule.
+`references/what-is-known.md` keeps apart what Telegram says, what somebody measured, and what is only repeated. Read it before stating a rule. `references/growing.md` has the ways to get readers, with sources, and what does harm.

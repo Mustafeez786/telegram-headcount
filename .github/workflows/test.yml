@@ -15,5 +15,5 @@ jobs:
       - run: pip install pillow
       - run: python -m unittest discover tests
       - if: runner.os == 'Linux'
-        run: python -m unittest tests.test_headcount.Headcount.test_live
+        run: python -m unittest discover tests -k test_live
         env: { HEADCOUNT_LIVE: "1" }
