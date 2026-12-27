@@ -8,6 +8,17 @@ The number at the top says who once pressed "Join". This counts who still reads.
 
 That is Telegram's own channel, counted from its public page.
 
+## How full is yours?
+
+| It says | because |
+|---|---|
+| **FULL HOUSE** | far more people see a post than usual for that size |
+| **GOOD CROWD** | normal for that size |
+| **QUIET ROOM** | clearly fewer than usual |
+| **EMPTY SEATS** | less than a quarter of the usual |
+
+**[Show us your channel](https://github.com/Mustafeez786/telegram-headcount/issues/3)** and tell us if we counted right. It says how full the room is, never why.
+
 ## Count one
 
 Paste this into Claude Code, Codex or Cursor:
