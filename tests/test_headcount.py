@@ -53,11 +53,14 @@ class Headcount(unittest.TestCase):
         self.assertAlmostEqual(m["reach"], 11.1, delta=0.5)
         self.assertIn("Normal for this size", t)
         self.assertNotIn("LOOK", t)
+        self.assertEqual(h.crowd(m)[0], "GOOD CROWD")
+        self.assertEqual(h.crowd({**m, "reach": 60})[0], "FULL HOUSE")
 
     def test_empty_seats(self):
         m, t, _, _ = look([post(i, str(100 + 9 * (i % 5)), 1000 - 24 * i) for i in range(1, 31)])
         self.assertIn("far below the usual", t)
         self.assertIn("cannot tell which", t)
+        self.assertEqual(h.crowd(m)[0], "EMPTY SEATS")
 
     def test_same_views_everywhere_is_only_a_sign(self):
         _, t, _, _ = look([post(i, str(1000 + i % 3), 1000 - 24 * i) for i in range(1, 31)])
@@ -75,6 +78,7 @@ class Headcount(unittest.TestCase):
         m, t, used, f = look([post(i, "4", 1000 - 24 * i) for i in range(1, 21)], "1")
         self.assertIn("Too small", t)
         self.assertNotIn("of 100 subscribers", t)
+        self.assertEqual(h.crowd(m)[0], "HEADCOUNT")
         self.picture(m, f, used)
 
     def test_silent_channel(self):

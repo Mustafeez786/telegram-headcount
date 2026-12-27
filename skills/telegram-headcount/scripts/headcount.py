@@ -176,12 +176,41 @@ def measure(ch, now=None):
     return m, f, posts
 
 
+def crowd(m):
+    """(name, one line) for the picture. It says how full the room is, never why."""
+    u = m.get("usual_reach")
+    if m["reach"] is None or m["posts_used"] < 5 or m["subscribers"] < 100 or not u:
+        return "HEADCOUNT", "Too small or too new to tell."
+    seen = "%s of 100 subscribers see a post, usual for this size: %g." % (people(m["reach"]), u)
+    if m["reach"] < u / 4:
+        return "EMPTY SEATS", seen
+    if m["reach"] < u / 1.7:
+        return "QUIET ROOM", seen
+    if m["reach"] > u * 1.7:
+        return "FULL HOUSE", seen
+    return "GOOD CROWD", seen
+
+
 def people(reach):
     if reach is None:
         return "-"
     if reach >= 100:
         return "100"
     return "%.0f" % reach if reach >= 1 else "Fewer than 1"
+
+
+def header(d, m, X, font, ink):
+    d.text((X, 54), crowd(m)[0], font=font(76), fill=ink)
+
+
+def source(d, m, W, X, font, dim):
+    d.text((X, 862), "VIEWS, POST BY POST", font=font(26), fill=dim)
+    d.text((W - X, 865), "public page, middle of %d posts" % m["posts_used"], font=font(23), fill=dim, anchor="ra")
+
+
+def footer(d, W, X, font, ink, lit):
+    d.text((X, 1284), "How full is yours?", font=font(23), fill=ink)
+    d.text((W - X, 1284), REPO, font=font(23), fill=lit, anchor="ra")
 
 
 def card(m, f, posts, out):
@@ -192,7 +221,7 @@ def card(m, f, posts, out):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     small = m["reach"] is None or m["posts_used"] < 5 or m["subscribers"] < 100
-    d.text((X, 54), "HEADCOUNT", font=font(76), fill=INK)
+    header(d, m, X, font, INK)
     d.text((X, 146), "@" + m["name"], font=font(38), fill=LIT)
     d.text((W - X, 154), "%s subscribers" % short(m["subscribers"]), font=font(30), fill=DIM, anchor="ra")
     lit = 0 if small else min(100, max(0, int(round(m["reach"]))))
@@ -213,7 +242,7 @@ def card(m, f, posts, out):
         d.text((tx, top + 420), "and more from", font=font(27), fill=LIT)
         d.text((tx, top + 454), "outside", font=font(27), fill=LIT)
     y0, y1 = 916, 1050
-    d.text((X, 862), "VIEWS, POST BY POST", font=font(26), fill=DIM)
+    source(d, m, W, X, font, DIM)
     row = posts[-60:]
     if row:
         mid = median(p["views"] for p in row)
@@ -228,8 +257,7 @@ def card(m, f, posts, out):
             d.text((X, y), line, font=font(27), fill=RED if kind == "LOOK" else INK)
             y += 37
     d.line((X, 1262, W - X, 1262), fill=OFF, width=2)
-    d.text((X, 1284), "From the public page. Middle of %d posts." % m["posts_used"], font=font(23), fill=DIM)
-    d.text((W - X, 1284), REPO, font=font(23), fill=LIT, anchor="ra")
+    footer(d, W, X, font, INK, LIT)
     im.save(out)
 
 
@@ -260,6 +288,7 @@ def main():
             failed = True
             continue
         m["findings"] = [{"level": k, "text": t} for k, t in f]
+        m["crowd"], why = crowd(m)
         if len(a.channel) == 1 and posts:
             try:
                 Path(a.out).mkdir(parents=True, exist_ok=True)
@@ -283,6 +312,8 @@ def main():
             print("  %-5s %s" % (x["level"], x["text"]))
         if m.get("picture"):
             print("\n  picture to share: " + m["picture"])
+            if m["crowd"] != "HEADCOUNT":
+                print("  words to post with it: @%s: %s. %s How full is yours? %s" % (m["name"], m["crowd"], why, REPO))
         print("\nCounted from what Telegram shows everybody. Views are rounded by Telegram and include forwarded copies.")
     sys.exit(1 if failed and not rows else 0)
 
