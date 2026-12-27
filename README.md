@@ -49,7 +49,10 @@ No login, no key, no bot, no phone number. It opens the page that every browser 
 
 ```
 python3 headcount.py @one @two @three
+python3 headcount.py @first @second --csv > comparison.csv
 ```
+
+Use `--csv` to open the comparison in a spreadsheet. It keeps full channel names and writes counts as numbers. Missing values are blank.
 
 ## Grow one
 
