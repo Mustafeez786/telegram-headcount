@@ -37,6 +37,9 @@ uv run https://raw.githubusercontent.com/Mustafeez786/telegram-headcount/main/sk
 
 No login, no key, no bot, no phone number. It opens the page that every browser can open, `t.me/s/name`.
 
+Add `--lang ru` for Russian findings in the terminal or in the `findings` field of `--json`.
+The picture and labels stay in English. The default is `--lang en`.
+
 ## For whom
 
 | You | You get |
