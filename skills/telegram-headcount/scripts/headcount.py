@@ -9,6 +9,7 @@ Reads the public page of a channel (t.me/s/name), the one every browser can open
 No login, no key, no bot. Works for any public channel, yours or not.
 
   python3 headcount.py @name                 findings, plus a picture to share
+  python3 headcount.py @name --lang ru       Russian findings, English picture
   python3 headcount.py @name --posts 200     look further back (default 100)
   python3 headcount.py @one @two @three      side by side
   python3 headcount.py @first @second --csv  comparison as CSV
@@ -149,32 +150,80 @@ def measure(ch, now=None):
     m["median_by_kind"] = {k: int(median(p["views"] for p in everyone if p["kind"] == k)) for k, n in m["kinds"].items() if n >= 5}
     m["forwarded_share"] = round(100 * sum(p["forwarded"] for p in posts) / len(posts))
 
-    f, add = [], lambda *a: f.append(a)
-    if len(used) < 5 or subs < 100:
-        add("LOOK", "Too small or too new for a verdict (subscribers: %d, posts counted: %d)." % (subs, len(used)))
+    return m, findings(m), posts
+
+
+MESSAGES = {
+    "en": {
+        "small": "Too small or too new for a verdict (subscribers: %d, posts counted: %d).",
+        "seen": "%s of 100 subscribers see a typical post.",
+        "low": "That is far below the usual %s for this size. Old audience, muted readers or bought subscribers: the page cannot tell which.",
+        "below": "Below the usual %s for this size.",
+        "outside": "More views than subscribers: posts are passed on, or found from outside.",
+        "above": "Well above the usual %s for this size.",
+        "normal": "Normal for this size (usual: %s).",
+        "even": "Every post has almost the same number of views. Real readers are less even. A sign, not a proof.",
+        "silent": "No new post for %d days.",
+        "forwarded": "%d%% of the posts come from other channels.",
+        "best": "Best post: %s times the usual (t.me/%s/%d).",
+    },
+    "ru": {
+        "small": "Пока мало данных для оценки (подписчиков — %d, учтено публикаций — %d).",
+        "seen": "Охват обычной публикации — %s из 100 подписчиков.",
+        "low": "Это намного ниже обычного охвата для такого канала (%s%%). Причиной могут быть потеря интереса, отключённые уведомления или покупка подписчиков. По странице этого не определить.",
+        "below": "Охват ниже обычного для каналов такого размера (%s%%).",
+        "outside": "Просмотров больше, чем подписчиков. Публикации пересылают или находят за пределами канала.",
+        "above": "Охват намного выше обычного для каналов такого размера (%s%%).",
+        "normal": "Охват в пределах нормы для каналов такого размера (обычно %s%%).",
+        "even": "У всех публикаций почти одинаковое число просмотров. Обычно разброс больше. Это лишь признак, а не доказательство.",
+        "silent": "Дней без новых публикаций — %d.",
+        "forwarded": "Доля публикаций из других каналов — %d%%.",
+        "best": "Лучшая публикация по просмотрам (×%s) — t.me/%s/%d.",
+    },
+}
+
+
+def findings(m, lang="en"):
+    if not m["posts_used"]:
+        return []
+    text = MESSAGES[lang]
+
+    def decimal(value):
+        number = "%g" % value
+        return number.replace(".", ",") if lang == "ru" else number
+
+    f = []
+
+    def add(level, key, *values):
+        f.append((level, text[key] % values))
+
+    subs = m["subscribers"] or 0
+    if m["posts_used"] < 5 or subs < 100:
+        add("LOOK", "small", subs, m["posts_used"])
     else:
-        add("SEEN", "%s of 100 subscribers see a typical post." % people(m["reach"]))
+        seen = "менее одного" if lang == "ru" and m["reach"] < 1 else people(m["reach"])
+        add("SEEN", "seen", seen)
         u = m["usual_reach"]
         if u and m["reach"] < u / 4:
-            add("LOOK", "That is far below the usual %g for this size. Old audience, muted readers or bought subscribers: the page cannot tell which." % u)
+            add("LOOK", "low", decimal(u))
         elif u and m["reach"] < u / 1.7:
-            add("LOOK", "Below the usual %g for this size." % u)
+            add("LOOK", "below", decimal(u))
         elif u and m["reach"] > 100:
-            add("OK", "More views than subscribers: posts are passed on, or found from outside.")
+            add("OK", "outside")
         elif u and m["reach"] > u * 1.7:
-            add("OK", "Well above the usual %g for this size." % u)
+            add("OK", "above", decimal(u))
         elif u:
-            add("OK", "Normal for this size (usual: %g)." % u)
-        if len(used) >= 15 and mid >= 200 and m["spread"] is not None and m["spread"] < 0.03:
-            add("LOOK", "Every post has almost the same number of views. Real readers are less even. A sign, not a proof.")
+            add("OK", "normal", decimal(u))
+        if m["posts_used"] >= 15 and m["typical_views"] >= 200 and m["spread"] is not None and m["spread"] < 0.03:
+            add("LOOK", "even")
     if m["days_since_last_post"] > 30:
-        add("LOOK", "No new post for %d days." % m["days_since_last_post"])
+        add("LOOK", "silent", m["days_since_last_post"])
     if m["forwarded_share"] >= 60:
-        add("LOOK", "%d%% of the posts come from other channels." % m["forwarded_share"])
+        add("LOOK", "forwarded", m["forwarded_share"])
     if m["stars"]:
         s = m["stars"][0]
-        add("OK", "Best post: %g times the usual (t.me/%s/%d)." % (s["times"], ch["name"], s["id"]))
-    return m, f, posts
+        add("OK", "best", decimal(s["times"]), m["name"], s["id"])
+    return f
 
 
 def crowd(m):
@@ -277,6 +326,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("channel", nargs="+")
     ap.add_argument("--posts", type=int, default=100)
+    ap.add_argument("--lang", choices=MESSAGES, default="en", help="language for text and JSON findings")
     output = ap.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true")
     output.add_argument("--csv", action="store_true")
@@ -290,7 +340,8 @@ def main():
             print("%s: %s" % (NAME, e), file=sys.stderr)
             failed = True
             continue
-        m["findings"] = [{"level": k, "text": t} for k, t in f]
+        messages = f if a.lang == "en" else findings(m, a.lang)
+        m["findings"] = [{"level": k, "text": t} for k, t in messages]
         m["crowd"], why = crowd(m)
         if len(a.channel) == 1 and posts and not a.csv:
             try:

@@ -1,5 +1,5 @@
 """python3 -m unittest discover tests      HEADCOUNT_LIVE=1 also reads the real t.me"""
-import csv, io, os, re, sys, tempfile, unittest
+import csv, io, json, os, re, sys, tempfile, unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -31,6 +31,26 @@ def look(posts, subs="10K"):
 
 
 class Headcount(unittest.TestCase):
+    def test_russian_findings(self):
+        ch = h.read("demo", 100, get=lambda url: page([post(1, "4", 122 * 24)], "10"))
+        sentence = "Дней без новых публикаций — 122."
+        with patch.object(h, "read", return_value=ch), patch.object(h, "card") as card, \
+                patch.object(h, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = NOW
+            for args in ([], ["--json"]):
+                argv = ["headcount.py", "@demo", "--lang", "ru", *args]
+                with patch.object(sys, "argv", argv), patch.object(sys, "stdout", io.StringIO()) as out:
+                    with self.assertRaises(SystemExit) as result:
+                        h.main()
+                self.assertEqual(result.exception.code, 0)
+                if args:
+                    report = json.loads(out.getvalue())
+                    self.assertEqual(report["findings"][-1], {"level": "LOOK", "text": sentence})
+                    self.assertEqual(report["typical_views"], 4)
+                else:
+                    self.assertIn(sentence, out.getvalue())
+                self.assertEqual(card.call_args.args[1][-1], ("LOOK", "No new post for 122 days."))
+
     @patch.object(sys, "stdout", new_callable=io.StringIO)
     def test_csv_comparison(self, out):
         small, large = "@tiny", "@a_channel_with_a_long_name"
