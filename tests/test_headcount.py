@@ -1,7 +1,8 @@
 """python3 -m unittest discover tests      HEADCOUNT_LIVE=1 also reads the real t.me"""
-import os, re, sys, tempfile, unittest
+import csv, io, os, re, sys, tempfile, unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(next(ROOT.glob("skills/*/scripts"))))
@@ -30,6 +31,21 @@ def look(posts, subs="10K"):
 
 
 class Headcount(unittest.TestCase):
+    @patch.object(sys, "stdout", new_callable=io.StringIO)
+    def test_csv_comparison(self, out):
+        small, large = "@tiny", "@a_channel_with_a_long_name"
+        channels = [h.read(small, 100, get=lambda url: page([post(1, "4", 60)], "10")),
+                    h.read(large, 100, get=lambda url: page([post(1, "1.2K", 60)]))]
+        with patch.object(h, "read", side_effect=channels), patch.object(sys, "argv", ["headcount.py", small, large, "--csv"]):
+            with self.assertRaises(SystemExit) as result:
+                h.main()
+        self.assertEqual(result.exception.code, 0)
+        self.assertEqual(list(csv.reader(out.getvalue().splitlines())), [
+            ["channel", "subscribers", "typical_views", "reach", "usual_reach", "posts_per_week"],
+            [large, "10000", "1200", "12.0", "11.4", "0"],
+            [small, "10", "4", "", "", "0"],
+        ])
+
     def test_numbers(self):
         for text, n in (("3.45M", 3450000), ("8.89M", 8890000), ("12K", 12000), ("1", 1), ("9 618 481", 9618481), ("985", 985), ("", None)):
             self.assertEqual(h.number(text), n)

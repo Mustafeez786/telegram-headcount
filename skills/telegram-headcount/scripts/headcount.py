@@ -11,9 +11,10 @@ No login, no key, no bot. Works for any public channel, yours or not.
   python3 headcount.py @name                 findings, plus a picture to share
   python3 headcount.py @name --posts 200     look further back (default 100)
   python3 headcount.py @one @two @three      side by side
+  python3 headcount.py @first @second --csv  comparison as CSV
   python3 headcount.py @name --json          everything as JSON
 """
-import argparse, html, json, re, sys, time, urllib.error, urllib.request
+import argparse, csv, html, json, re, sys, time, urllib.error, urllib.request
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -276,7 +277,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("channel", nargs="+")
     ap.add_argument("--posts", type=int, default=100)
-    ap.add_argument("--json", action="store_true")
+    output = ap.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true")
+    output.add_argument("--csv", action="store_true")
     ap.add_argument("--out", default=".", help="folder for the picture")
     a = ap.parse_args()
     want, rows, failed = max(20, min(a.posts, 500)), [], False
@@ -289,7 +292,7 @@ def main():
             continue
         m["findings"] = [{"level": k, "text": t} for k, t in f]
         m["crowd"], why = crowd(m)
-        if len(a.channel) == 1 and posts:
+        if len(a.channel) == 1 and posts and not a.csv:
             try:
                 Path(a.out).mkdir(parents=True, exist_ok=True)
                 pic = Path(a.out) / (m["name"] + ".headcount.png")
@@ -300,11 +303,19 @@ def main():
         rows.append(m)
     if a.json:
         print(json.dumps(rows[0] if len(a.channel) == 1 and rows else rows, indent=1, ensure_ascii=False))
-    elif len(a.channel) > 1:
-        print("%-26s %11s %12s %12s %8s %11s" % ("channel", "subscribers", "typical view", "of 100 see", "usual", "posts/week"))
+    elif a.csv or len(a.channel) > 1:
+        if a.csv:
+            writer = csv.writer(sys.stdout, lineterminator="\n")
+            writer.writerow(("channel", "subscribers", "typical_views", "reach", "usual_reach", "posts_per_week"))
+        else:
+            print("%-26s %11s %12s %12s %8s %11s" % ("channel", "subscribers", "typical view", "of 100 see", "usual", "posts/week"))
         for m in sorted(rows, key=lambda m: -(m["typical_views"] or 0)):
-            print("%-26s %11s %12s %12s %8s %11s" % ("@" + m["name"][:25], short(m["subscribers"]), short(m["typical_views"]),
-                  "-" if m["reach"] is None or m["subscribers"] < 100 else "%.1f" % m["reach"], m.get("usual_reach") or "-", m.get("posts_per_week", "-")))
+            reach = m["reach"] if m["subscribers"] >= 100 else None
+            if a.csv:
+                writer.writerow(("@" + m["name"], m["subscribers"], m["typical_views"], reach, m.get("usual_reach"), m.get("posts_per_week")))
+            else:
+                print("%-26s %11s %12s %12s %8s %11s" % ("@" + m["name"][:25], short(m["subscribers"]), short(m["typical_views"]),
+                      "-" if reach is None else "%.1f" % reach, m.get("usual_reach") or "-", m.get("posts_per_week", "-")))
     elif rows:
         m = rows[0]
         print("%s (@%s)\n%s subscribers, a typical post is seen %s times\n" % (m["title"], m["name"], short(m["subscribers"]), short(m["typical_views"])))
